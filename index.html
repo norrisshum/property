@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>元朗樓市</title>
+<meta name="description" content="元朗樓市：八大樓價指數、主要屋苑走勢、今日更新二手盤">
+<meta name="theme-color" content="#0b1d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="元朗樓市">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#0b1d33;--card:#12283f;--card2:#17324f;--line:#24466a;--text:#eef4fb;--muted:#9db4cc;--gold:#d9a441;--up:#3ecf8e;--down:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:26px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13px;line-height:1.5}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;margin-top:16px}
+h2{font-size:18px;margin:0 0 4px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.55;margin:2px 0 10px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btns button{background:var(--card2);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+.btns button.on{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;opacity:.45}
+.chip.on{opacity:1;color:var(--text)}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+svg.chart{width:100%;height:auto;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat.hl{border-color:var(--gold)}
+.stat .nm{font-size:12.5px;color:var(--muted)}
+.stat .vl{font-size:20px;font-weight:700;margin:2px 0}
+.pos{color:var(--up)} .neg{color:var(--down)} .flat{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+.tblwrap{overflow-x:auto}
+.tag{font-size:11px;background:#3a2c10;color:var(--gold);border-radius:6px;padding:1px 6px;margin-left:5px}
+.band{margin-top:14px}
+.band h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.band h3 .bar{width:12px;height:12px;border-radius:3px}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.lcard{flex:0 0 240px;scroll-snap-align:start;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lcard img{width:100%;height:140px;object-fit:cover;display:block;background:#0e243c}
+.lcard .ph{height:140px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--gold);background:linear-gradient(135deg,#17324f,#0e243c)}
+.lcard .bd{padding:11px 12px;font-size:13px;line-height:1.55}
+.lcard .est{font-size:15.5px;font-weight:700}
+.lcard .price{font-size:19px;font-weight:800;color:var(--gold)}
+.lcard a{color:#7db8ff;text-decoration:none}
+.srcs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.src{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.src.bad{color:var(--down);border-color:#6a2b2b}
+.empty{color:var(--muted);font-size:13.5px;padding:10px 2px}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px;text-align:center}
+#reload{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>元朗樓市</h1>
+    <div class="sub" id="updated">載入數據中…</div>
+  </div>
+  <button id="reload" type="button">重新載入數據</button>
+</header>
+
+<section>
+  <h2>香港樓價八大指數</h2>
+  <p class="note" id="idxNote">中原城市領先指數（CCL）系列，新界西高亮。撳指數名可開關線條。</p>
+  <div class="btns" id="idxRanges"></div>
+  <div id="idxChart"></div>
+  <div class="chips" id="idxChips"></div>
+  <div class="grid" id="idxGrid"></div>
+</section>
+
+<section>
+  <h2>元朗主要屋苑走勢</h2>
+  <p class="note">中原每月平均成交實用呎價。圖表預設顯示每區首六個屋苑，其餘撳名開啟；成交太少會標「樣本少」。</p>
+  <div class="btns" id="distBtns"></div>
+  <div class="btns" id="estRanges"></div>
+  <div id="estChart"></div>
+  <div class="chips" id="estChips"></div>
+  <div class="tblwrap"><table id="estTable"></table></div>
+</section>
+
+<section>
+  <h2>今日更新二手盤（元朗）</h2>
+  <p class="note">只顯示今日更新、500萬以上叫價盤（唔包天水圍、洪水橋／廈村），跨來源同一單位去重，顯示最低叫價。叫價並非成交價，睇盤前請向代理核實。</p>
+  <div class="srcs" id="srcStatus"></div>
+  <div id="bands"></div>
+</section>
+
+<footer>
+  數據每日朝早自動更新（指數及屋苑逢星期五晚更新）<br>
+  資料來源：中原地產、28Hse、美聯物業、利嘉閣地產｜私人參考用途，唔構成投資建議
+</footer>
+</div>
+
+<script>
+const COLORS=["#d9a441","#4da3ff","#3ecf8e","#ff6b6b","#c792ea","#4dd0e1","#ffb74d","#a3d977","#f06292","#90a4ae","#fff176","#81d4fa"];
+const BANDS=[["b56","500–600萬","#3ecf8e"],["b67","600–700萬","#4da3ff"],["b78","700–800萬","#c792ea"],["b8p","800萬以上","#d9a441"]];
+let D=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtPct=v=>v==null?"—":(v>0?"+":"")+Number(v).toFixed(2)+"%";
+const pctCls=v=>v==null?"flat":v>0?"pos":v<0?"neg":"flat";
+
+function lineChart(el,seriesList){
+  // seriesList: [{label,color,pts:[[xLabel,value],...]}] x labels shared sorted union
+  const labels=[...new Set(seriesList.flatMap(s=>s.pts.map(p=>p[0])))].sort();
+  if(!labels.length||!seriesList.length){el.innerHTML='<div class="empty">暫無數據</div>';return;}
+  const W=720,H=300,P={l:52,r:10,t:12,b:30};
+  const vals=seriesList.flatMap(s=>s.pts.map(p=>p[1]));
+  let mn=Math.min(...vals),mx=Math.max(...vals);
+  if(mn===mx){mn-=1;mx+=1;}
+  const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+  const X=i=>P.l+(W-P.l-P.r)*(labels.length===1?0.5:i/(labels.length-1));
+  const Y=v=>P.t+(H-P.t-P.b)*(1-(v-mn)/(mx-mn));
+  let g="";
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);
+    g+=`<line x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}" stroke="#24466a" stroke-width="1"/><text x="${P.l-6}" y="${y+4}" fill="#9db4cc" font-size="11" text-anchor="end">${Math.round(v).toLocaleString()}</text>`;}
+  const step=Math.max(1,Math.ceil(labels.length/6));
+  labels.forEach((lb,i)=>{if(i%step===0||i===labels.length-1)
+    g+=`<text x="${X(i)}" y="${H-8}" fill="#9db4cc" font-size="11" text-anchor="middle">${esc(lb)}</text>`;});
+  const idx=new Map(labels.map((l,i)=>[l,i]));
+  for(const s of seriesList){
+    const pts=s.pts.map(p=>`${X(idx.get(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round"/>`;
+  }
+  el.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function rangeBtns(el,opts,cur,fn){
+  el.innerHTML=opts.map(o=>`<button type="button" data-v="${o[0]}" class="${o[0]===cur?'on':''}">${o[1]}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.v));
+}
+function chips(el,items,onSet,fn){
+  el.innerHTML=items.map((it,i)=>`<button type="button" class="chip ${onSet.has(it.key)?'on':''}" data-k="${esc(it.key)}"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span>${esc(it.label)}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k));
+}
+
+/* ---- indices ---- */
+let idxRange="1y", idxOn=null;
+function renderIndices(){
+  const ranges=[["6m","6個月"],["1y","1年"],["2y","2年"],["5y","5年"]];
+  rangeBtns($("idxRanges"),ranges,idxRange,v=>{idxRange=v;renderIndices();});
+  if(!idxOn) idxOn=new Set(D.indices.map(i=>i.key));
+  const months={"6m":6,"1y":12,"2y":24,"5y":60}[idxRange];
+  const dates=[...new Set(D.series.map(s=>s.date))].sort();
+  const cutoff=new Date(dates[dates.length-1]);cutoff.setMonth(cutoff.getMonth()-months);
+  const cut=cutoff.toISOString().slice(0,10);
+  const list=D.indices.map((ix,i)=>({key:ix.key,label:ix.label,color:COLORS[i%COLORS.length],
+    width:ix.key==="ntw"?3.2:1.8,
+    pts:D.series.filter(s=>s.key===ix.key&&s.date>=cut).map(s=>[s.date.slice(0,7),s.value])}))
+    .filter(s=>idxOn.has(s.key)&&s.pts.length);
+  lineChart($("idxChart"),list);
+  chips($("idxChips"),D.indices.map(i=>({key:i.key,label:i.label})),idxOn,k=>{
+    idxOn.has(k)?idxOn.delete(k):idxOn.add(k);renderIndices();});
+  $("idxGrid").innerHTML=D.indices.map(ix=>`<div class="stat ${ix.key==='ntw'?'hl':''}">
+    <div class="nm">${esc(ix.label)}</div><div class="vl">${ix.value}</div>
+    <div class="${pctCls(ix.changeWeek)}" style="font-size:13px">按周 ${fmtPct(ix.changeWeek)}</div>
+    <div class="sub">${esc(ix.publishDate||"")} 公布</div></div>`).join("");
+  const pub=D.indices[0]?.publishDate;
+  if(pub)$("idxNote").textContent=`中原城市領先指數（CCL）系列，最新公布 ${pub}，新界西高亮。撳指數名可開關線條。CCL Mass／中小型／大型單位歷史較短，線條會逐星期累積。`;
+}
+
+/* ---- estates ---- */
+let dist=null, estRange="3y", estOn=null;
+function renderEstates(){
+  if(!dist)dist=D.estateDistricts[0].key;
+  $("distBtns").innerHTML=D.estateDistricts.map(d=>{
+    const n=D.estates.filter(e=>e.district===d.key).length;
+    return `<button type="button" data-v="${d.key}" class="${d.key===dist?'on':''}">${esc(d.label)}（${n}）</button>`;}).join("");
+  $("distBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    dist=b.dataset.v;estOn=null;renderEstates();});
+  rangeBtns($("estRanges"),[["1y","1年"],["3y","3年"],["5y","5年"]],estRange,v=>{estRange=v;renderEstates();});
+  const ests=D.estates.filter(e=>e.district===dist);
+  if(!estOn)estOn=new Set(ests.slice(0,6).map(e=>e.key));
+  const months={"1y":12,"3y":36,"5y":60}[estRange];
+  const allM=[...new Set(ests.flatMap(e=>e.series.map(s=>s.month)))].sort();
+  const keep=new Set(allM.slice(-months));
+  const list=ests.map((e,i)=>({key:e.key,label:e.name,color:COLORS[i%COLORS.length],
+    pts:e.series.filter(s=>keep.has(s.month)).map(s=>[s.month,s.psf])}))
+    .filter(s=>estOn.has(s.key)&&s.pts.length);
+  lineChart($("estChart"),list);
+  chips($("estChips"),ests.map(e=>({key:e.key,label:e.name})),estOn,k=>{
+    estOn.has(k)?estOn.delete(k):estOn.add(k);renderEstates();});
+  $("estTable").innerHTML=`<tr><th>屋苑</th><th>最新呎價</th><th>月份</th><th>1個月</th><th>3個月</th><th>12個月</th><th>成交（近3月）</th></tr>`+
+    ests.map(e=>{
+      if(!e.latestPsf)return `<tr><td>${esc(e.name)}</td><td colspan="6" class="flat">暫無二手成交記錄</td></tr>`;
+      const sparse=(e.volume3m??0)<5;
+      return `<tr><td>${esc(e.name)}${sparse?'<span class="tag">樣本少</span>':''}</td>
+      <td>$${Math.round(e.latestPsf).toLocaleString()}</td><td>${esc(e.latestMonth||"")}</td>
+      <td class="${pctCls(e.change1m)}">${fmtPct(e.change1m)}</td>
+      <td class="${pctCls(e.change3m)}">${fmtPct(e.change3m)}</td>
+      <td class="${pctCls(e.change12m)}">${fmtPct(e.change12m)}</td>
+      <td>${e.volume3m??"—"} 宗</td></tr>`;}).join("");
+}
+
+/* ---- listings ---- */
+function renderListings(){
+  $("srcStatus").innerHTML=D.listingSources.map(s=>
+    `<span class="src ${s.ok?'':'bad'}">${esc(s.label)}：${esc(s.message||(s.ok?"正常":"拎唔到"))}</span>`).join("");
+  $("bands").innerHTML=BANDS.map(([key,label,color])=>{
+    const items=D.listings.filter(l=>l.band===key);
+    const cards=items.length?`<div class="cards">${items.map(l=>`
+      <div class="lcard">
+        ${l.imageUrl?`<img src="${esc(l.imageUrl)}" alt="${esc(l.estate)}" loading="lazy">`:`<div class="ph">${esc((l.estate||"盤")[0])}</div>`}
+        <div class="bd">
+          <div class="est">${esc(l.estate)} ${esc(l.unit||"")}${l.warn?'<span class="tag">價錢需核實</span>':''}</div>
+          <div class="price">$${l.priceWan}萬</div>
+          <div>${l.areaSqft?esc(l.areaSqft)+"呎":""}${l.psf?" · $"+Number(l.psf).toLocaleString()+"/呎":""}${l.rooms?" · "+esc(l.rooms):""}</div>
+          <div class="sub">${esc(l.agency||"")} · ${esc(l.postedLabel||"")}</div>
+          ${(l.sources||[]).map(s=>`<div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} 原盤（$${s.priceWan}萬）</a></div>`).join("")}
+        </div>
+      </div>`).join("")}</div>`
+      :`<div class="empty">今日暫時未有呢個價位嘅新盤</div>`;
+    return `<div class="band"><h3><span class="bar" style="background:${color}"></span>${label}（${items.length}）</h3>${cards}</div>`;
+  }).join("");
+}
+
+async function load(){
+  $("updated").textContent="載入數據中…";
+  try{
+    const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    D=await r.json();
+    const t=new Date(D.generatedAt);
+    $("updated").textContent="數據更新："+t.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",hour12:false})+"（每日朝早自動更新）";
+    renderIndices();renderEstates();renderListings();
+  }catch(e){
+    $("updated").textContent="數據載入失敗，請撳重新載入數據再試。";
+  }
+}
+$("reload").onclick=load;
+load();
+</script>
+</body>
+</html>
